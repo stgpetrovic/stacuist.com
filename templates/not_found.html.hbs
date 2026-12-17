@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  {{> _head}}
+</head>
+<body>
+  {{> _nav}}
+
+  <main>
+    <div class="container">
+      <div class="empty-state" style="margin-bottom: 44px;">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17h18"/>
+            <path d="M5 17a7 7 0 0 1 14 0"/>
+            <path d="M12 7V5"/>
+          </svg>
+        </div>
+        <h2>Je si fensi, neman ja to.</h2>
+        <p>Recept ili stranica “{{requested}}” ne postoji. Evo par ideja šta možeš skuvat umjesto toga.</p>
+        <div class="empty-actions">
+          <a class="btn btn-primary btn-lg" href="/random">Daj nešto random</a>
+          <a class="btn btn-secondary btn-lg" href="/recepti">Svi recepti ({{total_recipes}})</a>
+        </div>
+      </div>
+
+      {{#if suggestions}}
+        <div class="sub-section-head">
+          <h2 class="section-title">Probaj nešto od ovoga</h2>
+          <a class="sub-section-link" href="/recepti">Vidi sve</a>
+        </div>
+        <div class="card-grid">
+          {{#each suggestions}}
+            <a class="recipe-card" href="/recipe/{{this.url_hook}}">
+              <div>
+                <div class="recipe-card-tags">
+                  {{#each this.tags}}
+                    <span class="mini-tag" data-tag="{{this}}">#{{this}}</span>
+                  {{/each}}
+                </div>
+                <h3 class="recipe-card-title">{{this.name}}</h3>
+                <p class="recipe-card-preview">{{this.preview}}</p>
+              </div>
+              <div class="recipe-card-footer">
+                <span>{{this.ingredient_count}} sastojaka · {{this.step_count}} koraka</span>
+                <span class="card-arrow" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/>
+                    <path d="m12 5 7 7-7 7"/>
+                  </svg>
+                </span>
+              </div>
+            </a>
+          {{/each}}
+        </div>
+      {{/if}}
+    </div>
+  </main>
+
+  {{> _footer}}
+</body>
+</html>

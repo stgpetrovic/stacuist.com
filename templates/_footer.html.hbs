@@ -1,0 +1,52 @@
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>Šta ću ist?! — {{total_recipes}} provjerenih recepata, nula suvišne priče.</span>
+    <div class="footer-links">
+      <a href="/recepti">Svi recepti</a>
+      <a href="/random">Random</a>
+      <a href="https://github.com/stgpetrovic/stacuist.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  (function () {
+    const toggle = document.getElementById('themeToggle');
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          try { localStorage.setItem('stacuist-theme', 'light'); } catch (e) {}
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          try { localStorage.setItem('stacuist-theme', 'dark'); } catch (e) {}
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        const search = document.getElementById('globalSearch');
+        if (search) {
+          e.preventDefault();
+          search.focus();
+          search.select();
+        }
+      }
+    });
+
+    window.showToast = function (msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('is-visible');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('is-visible');
+      }, 2200);
+    };
+  })();
+</script>

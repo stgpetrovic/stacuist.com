@@ -1,87 +1,352 @@
 <!doctype html>
-<html lang="en">
-
+<html lang="hr">
 <head>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-gH2yIJqKdNHPEq0n4Mqa/HGKIhSkIHeL5AyhkYV8i59U5AR6csBvApHHNl/vI1Bx" crossorigin="anonymous">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{> _head}}
 </head>
-
 <body>
-  <div style="text-align: center">
-    <h1 style="display: inline-block">Šta ću ist?!</h1>
-    <a class="btn btn-primary" href="https://github.com/stgpetrovic/stacuist.com" role="button"
-      target="_blank">github</a>
-  </div>
-  <div style="text-align: center">
-    <form action="/post_search" method="post" style="display: inline-block;">
-      <input type="text" class="form-control d-inline-block w-auto" name="q" id="q" placeholder="sarma"></input>
-      <button type="submit" class="btn btn-primary">Ajde nađi</button>
-    </form>
-    <a class="btn btn-primary" href="/random" role="button">Daj nešto drugo</a>
-  </div>
+  {{> _nav}}
 
-  <div class="d-flex justify-content-center mt-3 mb-2 d-lg-none">
-    <div class="form-check form-switch" id="wakeLockContainer">
-      <input class="form-check-input" type="checkbox" id="wakeLockCheckbox">
-      <label class="form-check-label" for="wakeLockCheckbox">Nemoj gasit ekran 🍳</label>
+  <main>
+    <div class="container">
+      <article data-recipe-slug="{{recipe.url_hook}}">
+        <header class="recipe-hero">
+          <div class="recipe-eyebrow">
+            <span class="eyebrow-label">Recept</span>
+            {{#if recipe.tags}}
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              <div class="tag-list">
+                {{#each recipe.tags}}
+                  <a class="tag-pill" data-tag="{{this}}" href="/tag/{{this}}">#{{this}}</a>
+                {{/each}}
+              </div>
+            {{/if}}
+          </div>
+
+          <h1 class="recipe-title">{{recipe.name}}</h1>
+
+          <div class="recipe-meta-bar">
+            <div class="recipe-stats">
+              <span class="stat-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 11l3 3L22 4"/>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+                {{recipe.ingredient_count}} sastojaka
+              </span>
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              <span class="stat-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="8" y1="6" x2="21" y2="6"/>
+                  <line x1="8" y1="12" x2="21" y2="12"/>
+                  <line x1="8" y1="18" x2="21" y2="18"/>
+                  <line x1="3" y1="6" x2="3.01" y2="6"/>
+                  <line x1="3" y1="12" x2="3.01" y2="12"/>
+                  <line x1="3" y1="18" x2="3.01" y2="18"/>
+                </svg>
+                {{recipe.step_count}} koraka
+              </span>
+            </div>
+
+            <div class="recipe-tools">
+              <button type="button" class="tool-pill" id="wakeLockBtn" aria-pressed="false" title="Drži ekran upaljenim dok kuhaš">
+                <span class="wake-dot" aria-hidden="true"></span>
+                <span>Nemoj gasit ekran</span>
+              </button>
+
+              <button type="button" class="tool-pill" id="copyLinkBtn" data-slug="{{recipe.url_hook}}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <span>Kopiraj link</span>
+              </button>
+
+              <button type="button" class="tool-pill" id="printBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 6 2 18 2 18 9"/>
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                  <rect x="6" y="14" width="12" height="8"/>
+                </svg>
+                <span>Ispiši</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="recipe-grid">
+          <aside class="ingredients-card" aria-label="Sastojci">
+            <div class="ingredients-head">
+              <h2 class="section-title">Sastojci</h2>
+              <div class="ingredients-controls">
+                <button type="button" class="clear-btn" id="clearIngredients">Očisti</button>
+                <span class="progress-pill" id="ingredientProgress">0 / {{recipe.ingredient_count}}</span>
+              </div>
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="ingredientProgressBar"></div>
+            </div>
+
+            {{#each recipe.ingredient_groups}}
+              <div class="ingredient-group">
+                {{#if this.title}}
+                  <h3 class="ingredient-group-title">{{this.title}}</h3>
+                {{/if}}
+                <ul class="ingredient-list">
+                  {{#each this.items}}
+                    <li>
+                      <label class="ingredient-row" for="ing-{{this.id}}">
+                        <input
+                          class="ingredient-checkbox"
+                          type="checkbox"
+                          id="ing-{{this.id}}"
+                          data-ing-id="{{this.id}}"
+                        >
+                        <span class="custom-check" aria-hidden="true">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"/>
+                          </svg>
+                        </span>
+                        <span class="ingredient-text">{{this.text}}</span>
+                      </label>
+                    </li>
+                  {{/each}}
+                </ul>
+              </div>
+            {{/each}}
+          </aside>
+
+          <section class="steps-column" aria-label="Priprema">
+            <div class="steps-head">
+              <h2 class="section-title">Priprema</h2>
+              <span class="steps-hint">Klikni korak kad ga odradiš</span>
+            </div>
+
+            <ol class="step-list">
+              {{#each recipe.steps}}
+                <li class="step-card" data-step-num="{{this.number}}" tabindex="0" role="button" aria-pressed="false">
+                  <span class="step-num" aria-hidden="true">
+                    <span class="step-num-text">{{this.number_padded}}</span>
+                    <svg class="step-check-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  </span>
+                  <p class="step-body">{{this.text}}</p>
+                </li>
+              {{/each}}
+            </ol>
+          </section>
+        </div>
+      </article>
+
+      <section class="next-section" aria-label="Drugi prijedlozi">
+        <div class="spin-banner">
+          <div>
+            <h2>Nije ti danas do ovoga?</h2>
+            <p>Zavrti opet ili prolistaj cijelu arhivu pa izaberi šta ti se jede.</p>
+          </div>
+          <div class="spin-banner-actions">
+            <a class="btn btn-primary btn-lg" href="/random">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"/>
+                <line x1="4" y1="20" x2="21" y2="3"/>
+                <polyline points="21 16 21 21 16 21"/>
+                <line x1="15" y1="15" x2="21" y2="21"/>
+                <line x1="4" y1="4" x2="9" y2="9"/>
+              </svg>
+              Daj nešto drugo
+            </a>
+            <a class="btn btn-secondary btn-lg" href="/recepti">Svi recepti ({{total_recipes}})</a>
+          </div>
+        </div>
+
+        {{#if related}}
+          <div class="sub-section-head">
+            <h2 class="section-title">Možda radije nešto od ovoga</h2>
+            <a class="sub-section-link" href="/recepti">
+              Vidi sve
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+              </svg>
+            </a>
+          </div>
+
+          <div class="card-grid">
+            {{#each related}}
+              <a class="recipe-card" href="/recipe/{{this.url_hook}}">
+                <div>
+                  <div class="recipe-card-tags">
+                    {{#each this.tags}}
+                      <span class="mini-tag" data-tag="{{this}}">#{{this}}</span>
+                    {{/each}}
+                  </div>
+                  <h3 class="recipe-card-title">{{this.name}}</h3>
+                  <p class="recipe-card-preview">{{this.preview}}</p>
+                </div>
+                <div class="recipe-card-footer">
+                  <span>{{this.ingredient_count}} sastojaka · {{this.step_count}} koraka</span>
+                  <span class="card-arrow" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14"/>
+                      <path d="m12 5 7 7-7 7"/>
+                    </svg>
+                  </span>
+                </div>
+              </a>
+            {{/each}}
+          </div>
+        {{/if}}
+      </section>
     </div>
-  </div>
-  <h3>{{name}}</h3>
-  <br>
-  {{#each ingredients}}
-  <div style="margin: 5px;">
-    <input class="form-check-input" type="checkbox" id="{{this}}" name="{{this}}">
-    <label for="{{this}}">{{this}}</label>
-  </div>
-  {{/each}}
+  </main>
 
-  <br />
-  <div>
-    <pre style='font-family: var(--bs-body-font-family); margin:5px; white-space: pre-wrap;'>{{text}}</pre>
-  </div>
+  {{> _footer}}
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p"
-    crossorigin="anonymous"></script>
   <script>
-    let wakeLock = null;
-    const wakeLockCheckbox = document.getElementById('wakeLockCheckbox');
-    const wakeLockContainer = document.getElementById('wakeLockContainer');
+    (function () {
+      // Wake Lock
+      let wakeLock = null;
+      let wakeActive = false;
+      const wakeBtn = document.getElementById('wakeLockBtn');
 
-    if (!('wakeLock' in navigator)) {
-      wakeLockContainer.style.display = 'none';
-    }
+      if (wakeBtn && !('wakeLock' in navigator)) {
+        wakeBtn.style.display = 'none';
+      } else if (wakeBtn) {
+        const setWakeUI = (active) => {
+          wakeActive = active;
+          wakeBtn.classList.toggle('is-active', active);
+          wakeBtn.setAttribute('aria-pressed', String(active));
+        };
 
-    const requestWakeLock = async () => {
-      try {
-        wakeLock = await navigator.wakeLock.request('screen');
-        console.log('Wake Lock is active');
-      } catch (err) {
-        console.error(`${err.name}, ${err.message}`);
-        wakeLockCheckbox.checked = false;
+        const requestWakeLock = async () => {
+          try {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => {
+              if (!wakeActive) return;
+              wakeLock = null;
+            });
+            setWakeUI(true);
+            window.showToast('Ekran ostaje upaljen 🍳');
+          } catch (err) {
+            setWakeUI(false);
+          }
+        };
+
+        wakeBtn.addEventListener('click', async () => {
+          if (!wakeActive) {
+            await requestWakeLock();
+          } else {
+            setWakeUI(false);
+            if (wakeLock !== null) {
+              try { await wakeLock.release(); } catch (e) {}
+              wakeLock = null;
+            }
+            window.showToast('Ekran se opet normalno gasi');
+          }
+        });
+
+        document.addEventListener('visibilitychange', async () => {
+          if (wakeActive && document.visibilityState === 'visible') {
+            try {
+              wakeLock = await navigator.wakeLock.request('screen');
+            } catch (e) {}
+          }
+        });
       }
-    };
 
-    const handleVisibilityChange = async () => {
-      if (wakeLock !== null && document.visibilityState === 'visible' && wakeLockCheckbox.checked) {
-        await requestWakeLock();
+      // Copy canonical recipe link
+      const copyBtn = document.getElementById('copyLinkBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          const slug = copyBtn.getAttribute('data-slug') || '';
+          const url = window.location.origin + '/recipe/' + encodeURIComponent(slug);
+          try {
+            await navigator.clipboard.writeText(url);
+            window.showToast('Link kopiran!');
+          } catch (e) {
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            window.showToast('Link kopiran!');
+          }
+        });
       }
-    };
 
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+      // Print
+      const printBtn = document.getElementById('printBtn');
+      if (printBtn) {
+        printBtn.addEventListener('click', () => window.print());
+      }
 
-    wakeLockCheckbox.addEventListener('change', async () => {
-      if (wakeLockCheckbox.checked) {
-        await requestWakeLock();
-      } else {
-        if (wakeLock !== null) {
-          await wakeLock.release();
-          wakeLock = null;
+      // Ingredient checklist with session persistence
+      const article = document.querySelector('article[data-recipe-slug]');
+      const slug = article ? article.getAttribute('data-recipe-slug') : '';
+      const storageKey = 'stacuist-ing-' + slug;
+      const checkboxes = Array.from(document.querySelectorAll('.ingredient-checkbox'));
+      const progressPill = document.getElementById('ingredientProgress');
+      const progressBar = document.getElementById('ingredientProgressBar');
+      const clearBtn = document.getElementById('clearIngredients');
+
+      const updateProgress = () => {
+        const total = checkboxes.length;
+        const checkedIds = checkboxes.filter((c) => c.checked).map((c) => c.getAttribute('data-ing-id'));
+        const count = checkedIds.length;
+        if (progressPill) {
+          progressPill.textContent = count + ' / ' + total;
+          progressPill.classList.toggle('is-complete', total > 0 && count === total);
         }
+        if (progressBar) {
+          progressBar.style.width = total > 0 ? Math.round((count / total) * 100) + '%' : '0%';
+        }
+        if (clearBtn) {
+          clearBtn.classList.toggle('is-visible', count > 0);
+        }
+        try {
+          sessionStorage.setItem(storageKey, JSON.stringify(checkedIds));
+        } catch (e) {}
+      };
+
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
+        if (Array.isArray(saved)) {
+          const savedSet = new Set(saved);
+          checkboxes.forEach((c) => {
+            if (savedSet.has(c.getAttribute('data-ing-id'))) {
+              c.checked = true;
+            }
+          });
+        }
+      } catch (e) {}
+
+      checkboxes.forEach((c) => c.addEventListener('change', updateProgress));
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          checkboxes.forEach((c) => { c.checked = false; });
+          updateProgress();
+        });
       }
-    });
+      updateProgress();
+
+      // Step completion toggle
+      const steps = Array.from(document.querySelectorAll('.step-card'));
+      steps.forEach((card) => {
+        const toggleStep = () => {
+          const done = card.classList.toggle('is-done');
+          card.setAttribute('aria-pressed', String(done));
+        };
+        card.addEventListener('click', toggleStep);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleStep();
+          }
+        });
+      });
+    })();
   </script>
 </body>
-
 </html>
